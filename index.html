@@ -97,6 +97,7 @@
       text-align: center;
     }
     .art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    .art img:not([src]) { visibility: hidden; }
     .label { padding: 0 4px; overflow-wrap: anywhere; font-size: .9rem; font-weight: 650; }
     .favorite {
       position: absolute;
@@ -317,6 +318,16 @@
       manualUrl.select();
     }
 
+    // Fetch a picture only when its card is on screen or about to be. The browser's own
+    // loading="lazy" reaches thousands of pixels ahead, which is most of a long gallery.
+    const lazyImages = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.src = entry.target.dataset.src;
+        lazyImages.unobserve(entry.target);
+      }
+    }, { rootMargin: '200px' });
+
     function render(files) {
       const favoriteItems = document.createDocumentFragment();
       const otherItems = document.createDocumentFragment();
@@ -337,11 +348,11 @@
         art.className = 'art';
         art.setAttribute('aria-hidden', 'true');
         image.alt = '';
-        image.loading = 'lazy';
         image.addEventListener('error', () => {
           art.textContent = 'Preview unavailable';
         });
-        image.src = `${url}?v=${encodeURIComponent(updated)}`;
+        image.dataset.src = `${url}?v=${encodeURIComponent(updated)}`;
+        lazyImages.observe(image);
         label.className = 'label';
         label.textContent = name;
         button.addEventListener('click', () => copySticker(url, name, button));

@@ -4,7 +4,7 @@ A static page at https://stickers.agentxlaunch.com. Click a sticker, then paste 
 Slack's normal rich-text composer and send. The clipboard contains a link with `.` as
 its text.
 
-The stickers live in the `Stickers` folder in FileDrive. The page reads the list when it
+The stickers live in the `byte-stickers` folder in FileDrive. The page reads the list when it
 opens, from the address in the `sticker-list-url` meta tag in `index.html`, so uploading
 or deleting a sticker there needs no change here. The folder must have **Allow listing**
 turned on.

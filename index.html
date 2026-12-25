@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="sticker-list-url" content="https://resources.agentxlaunch.com/list/Stickers?format=json">
+  <title>Sticker Copy</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #faf8f2;
+      --ink: #242420;
+      --muted: #605e54;
+      --line: #ded9cc;
+      --accent: #e6ebbc;
+      --card: #fffdf8;
+      --focus: #49611e;
+      font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+    main { width: min(100% - 40px, 1060px); margin: 0 auto; padding: 24px 0 40px; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 20px;
+      padding: 12px 18px;
+      background: var(--accent);
+      border-radius: 14px;
+    }
+    h1 {
+      margin: 0;
+      font: 500 clamp(1.65rem, 4vw, 2.1rem)/1.1 Georgia, serif;
+      letter-spacing: -.045em;
+    }
+    header p { margin: 0; font-size: 1rem; line-height: 1.45; }
+
+    .gallery-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin: 20px 0 12px;
+    }
+    h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.035em; }
+    #count { color: var(--muted); font-size: .9rem; }
+    #search {
+      width: 100%;
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--ink);
+    }
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 158px), 1fr));
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    #gallery li { position: relative; }
+
+    .sticker {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      gap: 12px;
+      padding: 9px 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      text-align: left;
+      transition: border-color .15s, transform .15s;
+    }
+    .sticker:hover { border-color: var(--focus); transform: translateY(-2px); }
+    .sticker[data-copied] { border-color: var(--focus); background: var(--accent); }
+    .art {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      padding: 12px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #f0ede3;
+      color: var(--muted);
+      font-size: .8rem;
+      text-align: center;
+    }
+    .art img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+    .label { padding: 0 4px; overflow-wrap: anywhere; font-size: .9rem; font-weight: 650; }
+    .favorite {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--card);
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+    .favorite:hover { border-color: var(--focus); }
+    .favorite[aria-pressed="true"] { border-color: var(--focus); background: var(--accent); }
+
+    .empty {
+      margin: 0;
+      border: 1px dashed #bdb5a4;
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .empty strong { display: block; margin-bottom: 4px; color: var(--ink); }
+    #status:not(:empty) {
+      position: fixed;
+      z-index: 1;
+      inset: auto 20px 20px auto;
+      max-width: calc(100% - 40px);
+      margin: 0;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: var(--ink);
+      color: white;
+      box-shadow: 0 8px 20px #24242027;
+      overflow-wrap: anywhere;
+    }
+
+    dialog {
+      width: min(460px, calc(100vw - 40px));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      background: var(--card);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: #24242070; }
+    dialog p { line-height: 1.5; }
+    dialog input { width: 100%; padding: 10px; margin: 6px 0 16px; }
+    dialog button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--accent); }
+
+    @media (max-width: 480px) {
+      main { width: calc(100% - 28px); padding-top: 14px; }
+      #gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sticker { transition: none; }
+      .sticker:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sticker Copy</h1>
+      <p>Click a sticker, then paste it into Slack and send.</p>
+    </header>
+
+    <section aria-labelledby="gallery-title">
+      <div class="gallery-heading">
+        <h2 id="gallery-title">Stickers</h2>
+        <span id="count" aria-live="polite"></span>
+      </div>
+      <input id="search" type="search" aria-label="Search stickers" placeholder="Search stickers" hidden>
+      <p class="empty" id="loading">Loading stickers…</p>
+      <p class="empty" id="load-error" hidden>Couldn't load the stickers. Refresh the page to try again.</p>
+      <ul id="gallery"></ul>
+      <p class="empty" id="no-results" hidden>No matching stickers.</p>
+      <p class="empty" id="empty" hidden>
+        <strong>No stickers yet</strong>
+        Upload images to the Stickers folder in FileDrive, then refresh.
+      </p>
+      <noscript>Enable JavaScript to list and copy stickers.</noscript>
+    </section>
+  </main>
+  <p id="status" role="status"></p>
+
+  <dialog id="manual-copy" aria-labelledby="manual-title">
+    <h2 id="manual-title">Copy this sticker manually</h2>
+    <p>In Slack, type a period, select it, then paste the image URL to turn it into a link.</p>
+    <label for="manual-url">Image URL</label>
+    <input id="manual-url" type="url" readonly autofocus>
+    <form method="dialog"><button>Done</button></form>
+  </dialog>
+
+  <script>
+    const gallery = document.querySelector('#gallery');
+    const status = document.querySelector('#status');
+    const manualCopy = document.querySelector('#manual-copy');
+    const manualUrl = document.querySelector('#manual-url');
+    const search = document.querySelector('#search');
+    const count = document.querySelector('#count');
+    const noResults = document.querySelector('#no-results');
+    const listUrl = document.querySelector('meta[name="sticker-list-url"]').content;
+    const favoritesKey = 'sticker-copy-favorites';
+    const favorites = loadFavorites();
+    const cards = [];
+    let statusTimeout;
+    let copiedButton;
+
+    function loadFavorites() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(favoritesKey));
+        return new Set(Array.isArray(saved) ? saved : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function updateFavoriteButton(button, isFavorite) {
+      button.setAttribute('aria-pressed', String(isFavorite));
+      button.textContent = isFavorite ? '♥' : '♡';
+    }
+
+    function toggleFavorite(card, button) {
+      const isFavorite = !favorites.has(card.file);
+      if (isFavorite) favorites.add(card.file);
+      else favorites.delete(card.file);
+
+      try {
+        localStorage.setItem(favoritesKey, JSON.stringify([...favorites]));
+      } catch {
+        showStatus('Favorites are available for this visit. Browser storage is unavailable.');
+      }
+
+      updateFavoriteButton(button, isFavorite);
+      const nextInGroup = cards.find((other) => other.index > card.index && favorites.has(other.file) === isFavorite);
+      const firstUnfavorited = isFavorite ? cards.find((other) => !favorites.has(other.file)) : undefined;
+      gallery.insertBefore(card.item, (nextInGroup ?? firstUnfavorited)?.item ?? null);
+      button.focus({ preventScroll: true });
+    }
+
+    function filterStickers() {
+      const terms = search.value.toLowerCase().split(/[\s_-]+/).filter(Boolean);
+      let visible = 0;
+      for (const card of cards) {
+        const matches = terms.every((term) => card.searchText.includes(term));
+        card.item.hidden = !matches;
+        if (matches) visible++;
+      }
+      count.textContent = `${visible} sticker${visible === 1 ? '' : 's'}`;
+      noResults.hidden = visible > 0 || cards.length === 0;
+    }
+
+    function showStatus(message, button) {
+      clearTimeout(statusTimeout);
+      copiedButton?.removeAttribute('data-copied');
+      copiedButton = button;
+      copiedButton?.setAttribute('data-copied', '');
+      status.textContent = message;
+      statusTimeout = setTimeout(() => {
+        status.textContent = '';
+        copiedButton?.removeAttribute('data-copied');
+        copiedButton = undefined;
+      }, 3500);
+    }
+
+    function copyWithEvent(html) {
+      let handled = false;
+      function onCopy(event) {
+        if (!event.clipboardData) return;
+        event.clipboardData.setData('text/html', html);
+        event.clipboardData.setData('text/plain', '.');
+        event.preventDefault();
+        handled = true;
+      }
+      document.addEventListener('copy', onCopy);
+      try {
+        return document.execCommand('copy') && handled;
+      } catch {
+        return false;
+      } finally {
+        document.removeEventListener('copy', onCopy);
+      }
+    }
+
+    async function copySticker(url, name, button) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = '.';
+      const html = link.outerHTML;
+      let copied = false;
+
+      if (navigator.clipboard?.write && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([html], { type: 'text/html' }),
+            'text/plain': new Blob(['.'], { type: 'text/plain' }),
+          })]);
+          copied = true;
+        } catch {
+          // Some browsers block clipboard writes through the async API.
+        }
+      }
+
+      if (copied || copyWithEvent(html)) {
+        showStatus(`Copied ${name}. Paste into Slack.`, button);
+        return;
+      }
+
+      manualUrl.value = url;
+      if (!manualCopy.open) manualCopy.showModal();
+      manualUrl.select();
+    }
+
+    function render(files) {
+      const favoriteItems = document.createDocumentFragment();
+      const otherItems = document.createDocumentFragment();
+
+      for (const [index, { name: file, url, updated }] of files.entries()) {
+        const name = file.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || file;
+
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        const favorite = document.createElement('button');
+        const art = document.createElement('span');
+        const image = document.createElement('img');
+        const label = document.createElement('span');
+
+        button.type = 'button';
+        button.className = 'sticker';
+        button.setAttribute('aria-label', `Copy ${name}`);
+        art.className = 'art';
+        art.setAttribute('aria-hidden', 'true');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.addEventListener('error', () => {
+          art.textContent = 'Preview unavailable';
+        });
+        image.src = `${url}?v=${encodeURIComponent(updated)}`;
+        label.className = 'label';
+        label.textContent = name;
+        button.addEventListener('click', () => copySticker(url, name, button));
+
+        const card = { file, index, item, searchText: name.toLowerCase() };
+        const isFavorite = favorites.has(file);
+        favorite.type = 'button';
+        favorite.className = 'favorite';
+        favorite.setAttribute('aria-label', `Favorite ${name}`);
+        updateFavoriteButton(favorite, isFavorite);
+        favorite.addEventListener('click', () => toggleFavorite(card, favorite));
+
+        art.append(image);
+        button.append(art, label);
+        item.append(button, favorite);
+        cards.push(card);
+        (isFavorite ? favoriteItems : otherItems).append(item);
+      }
+
+      gallery.append(favoriteItems, otherItems);
+      search.hidden = !cards.length;
+      search.addEventListener('input', filterStickers);
+      filterStickers();
+      document.querySelector('#empty').hidden = files.length > 0;
+    }
+
+    async function load() {
+      try {
+        const response = await fetch(listUrl, { cache: 'no-store' });
+        if (!response.ok) throw new Error(response.status);
+        const { files } = await response.json();
+        // FileDrive can hold other types; only pictures are stickers.
+        render(files.filter((file) => /\.(gif|webp|png|jpe?g)$/i.test(file.name)));
+      } catch {
+        document.querySelector('#load-error').hidden = false;
+      }
+      document.querySelector('#loading').hidden = true;
+    }
+
+    load();
+  </script>
+</body>
+</html>

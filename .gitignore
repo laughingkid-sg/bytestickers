@@ -1,0 +1,7 @@
+.DS_Store
+.sites/
+.claude/
+stickers/
+to_format/
+stickers.js
+build-stickers.mjs

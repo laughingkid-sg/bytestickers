@@ -1,4 +1,6 @@
 ---
 deployment:
   tasks:
-    - /bin/cp index.html .htaccess /home/agenmgeq/stickers.agentxlaunch.com/
+    - /bin/cp index.html /home/agenmgeq/stickers.agentxlaunch.com/
+    # Rules kept only on the server go first; /dev/null stands in where there are none.
+    - SERVER_RULES=/home/agenmgeq/.cf-origin-block.htaccess; test -f $SERVER_RULES || SERVER_RULES=/dev/null; /bin/cat $SERVER_RULES .htaccess > /home/agenmgeq/stickers.agentxlaunch.com/.htaccess
